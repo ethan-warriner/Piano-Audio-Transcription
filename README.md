@@ -36,4 +36,12 @@ All 4 networks are trained in parallel.
 
 ## Application
 
-## Licensing and Credits
+## Citations and Acknowledgements
+
+### Onsets and Frames and Supplementary Materials
+
+* Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., & Eck, D. (2017). Onsets and Frames: Dual-Objective Piano Transcription. ArXiv. https://arxiv.org/abs/1710.11153
+* Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C. Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2018). Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset. ArXiv. https://arxiv.org/abs/1810.12247
+* The Magenta Authors, "model.py," in magenta, GitHub, 2025. [Online]. Available: https://github.com/magenta/magenta/blob/main/magenta/models/onsets_frames_transcription/model.py
+
+### AI
