@@ -70,6 +70,10 @@ The model optimizes multiple loss functions corresponding to its different predi
 
 ## Citations and Acknowledgements
 
+### Research
+
+* Benetos, E., Dixon, S., Duan, Z., & Ewert, S. (2019). Automatic Music Transcription: An Overview. IEEE Signal Processing Magazine, 36(1), 20-30. https://doi.org/10.1109/MSP.2018.2869928
+
 ### Onsets and Frames and Supplementary Materials
 
 The Onsets and Frames architecture, including the refinements introduced in the MAESTRO paper, the pretrained MAESTRO checkpoint, and the inference implementation, were developed and made publicly available by Google Magenta. 
