@@ -27,11 +27,16 @@ This presents the model with several problems to solve:
 
 Rather than relying on a single network to independently identify all these characteristics, Onsets and Frames decomposes the problem into four specialized subnetworks, each responsible for extracting different musical information from the audio. These subnetworks operate within a larger recurrent convolutional neural network (R-CNN) architecture.
 
+<p align="center">
+  <img width="400" height="200" alt="onsets_frames_architecture" src="https://github.com/user-attachments/assets/b566a282-2861-4ef1-8bb5-febc73f0e8d6" />
+</p>
+
+
 ### 1. Audio preprocessing
 
-The raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the percpetually motivated mel scale and their spectral energy is scaled logarithmically.
+The raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the perceptually motivated mel scale and their spectral energy is scaled logarithmically.
 
-This represenation makes acoustic characteristics, such as note attacks, harmonics, and gradual decay, easier for convolutional neural networks to identify.
+This representation makes acoustic characteristics, such as note attacks, harmonics, and gradual decay, easier for convolutional neural networks to identify.
 
 ### 2. Specialized subnetworks
 
@@ -67,8 +72,14 @@ The model optimizes multiple loss functions corresponding to its different predi
 
 ### Onsets and Frames and Supplementary Materials
 
+The Onsets and Frames architecture, including the refinements introduced in the MAESTRO paper, the pretrained MAESTRO checkpoint, and the inference implementation, were developed and made publicly available by Google Magenta. 
+
 * Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., & Eck, D. (2017). Onsets and Frames: Dual-Objective Piano Transcription. ArXiv. https://arxiv.org/abs/1710.11153
 * Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C. Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2018). Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset. ArXiv. https://arxiv.org/abs/1810.12247
-* The Magenta Authors, "model.py," in magenta, GitHub, 2025. [Online]. Available: https://github.com/magenta/magenta/blob/main/magenta/models/onsets_frames_transcription/model.py
+* The Magenta Authors. (n.d.). *model.py* [Source code]. Github. https://github.com/magenta/magenta/blob/main/magenta/models/onsets_franes_transcription/model.py
 
 ### AI
+
+As the original Onsets and Frames model was published in 2018 and subsequently refined in 2019, its implementation relies on several legacy dependencies that present compatibility issues with modern software environments.
+
+AI assistance was used to resolve compatibility issues between Magenta's legacy dependencies and the current Google Colab environment, as well as to assist with integrating the pretrained model into the application.
