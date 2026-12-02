@@ -38,20 +38,58 @@ The model is pretrained on the MAESTRO (MIDI and Audio Edited for Synchronous Tr
   <img width="400" height="200" alt="onsets_frames_architecture" src="https://github.com/user-attachments/assets/b566a282-2861-4ef1-8bb5-febc73f0e8d6" />
 </p>
 
+### 1. Gradio input
 
-### 1. Audio preprocessing
+The user uploads a raw `.wav` file of a piano recording through the Gradio UI. This file is then sent over to Magenta's transcribe function in the Onsets and Frames repository.
 
-The raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the perceptually motivated mel scale and their spectral energy is scaled logarithmically.
+### 2. Audio preprocessing
+
+Inside the transcription function, the raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the perceptually motivated mel scale and their spectral energy is scaled logarithmically.
+
+The log-mel spectrogram is represented numerically in tensor form. It has the dimensions (B, T, 229, 1) where T is the number of time frames with each time frame separated by 32 ms, and 229 represents the number of Mel-frequency bins.
 
 This representation makes acoustic characteristics, such as note attacks, harmonics, and gradual decay, easier for convolutional neural networks to identify.
 
 ### 2. Specialized subnetworks
 
-The same log-mel spectrogram is fed into four separate subnetworks, each specializing in a different aspect of the piano performance:
-* `Onset`: A CNN extracts local acoustic patterns from the spectrogram associated with the beginning of a piano note. These features are passed into a bidirectional long short-term memory (BiLSTM) layer, which incorporates information from both preceding and succeeding frames to establish temporal context. A fully connected layer followed by a sigmoid activation function produces 88 probabilities per time frame, representing the likelihood that each of the 88 piano notes begins within that frame.
-* `Offset`: This network follows the same architectural structure as the onset network. However, it specializes in identifying acoustic patterns associated with the end of a note. Its output consists of 88 probabilities per time frame, representing the likelihood that each note has reached its offset. 
-* `Activation`: A CNN extracts acoustic features associated with the presence of individual notes, followed by a fully connected layer with sigmoid activation. Unlike the onset and offset networks, this subnetwork focuses on whether a note is currently sounding rather than when it begins or ends. Its output provides preliminary note activation probabilities.
-* `Velocity`: A CNN extracts acoustic features associated with the intensity of a note's initial strike. A fully connected layer then produces estimated velocity values for each of the 88 pitches. Unlike the other subnetworks, velocity estimation is a regression problem rather than a classification problem.
+The same log-mel spectrogram is fed into the four subnetworks noted above. The CNN in each layer converts the spectrogram from (B, T, 229, 1) &rarr; (B, T, 768, 1). The weights for each CNN are different, but they share the same format by expanding the spectrogram to learn broader features in the waveform.
+
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Row 1: Includes the row header spanning 3 rows -->
+    <tr>
+      <th rowspan="3">Group A</th>
+      <td>Sub-item 1</td>
+      <td>100</td>
+    </tr>
+    <!-- Row 2: Omit the first cell -->
+    <tr>
+      <td>Sub-item 2</td>
+      <td>200</td>
+    </tr>
+    <!-- Row 3: Omit the first cell -->
+    <tr>
+      <td>Sub-item 3</td>
+      <td>300</td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+
+| Branch | Layer | Input Shape | Output Shape |
+|--------|-------|-------------|--------------|
+| Onsets | CNN | (B x T x 229 x 1) | (B x T x 768 x 1) |
+| | BiLSTM | (B x T x 768 X 1) | (B x T x 512 x 1) |
+| | FC + Sigmoid | (B x T x 512 x 1) | (B x T x 88 x 1) |
 
 ### 3. Onset and offset conditioned frame prediction
 
