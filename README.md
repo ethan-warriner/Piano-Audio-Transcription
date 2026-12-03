@@ -57,39 +57,69 @@ The same log-mel spectrogram is fed into the four subnetworks noted above. The C
 <table>
   <thead>
     <tr>
-      <th>Category</th>
-      <th>Item</th>
-      <th>Value</th>
+      <th>Branch</th>
+      <th>Layer</th>
+      <th>Input Shape</th>
+      <th>Output Shape</th>
     </tr>
   </thead>
   <tbody>
-    <!-- Row 1: Includes the row header spanning 3 rows -->
     <tr>
-      <th rowspan="3">Group A</th>
-      <td>Sub-item 1</td>
-      <td>100</td>
+      <th rowspan="3">Onsets</th>
+      <td>CNN</td>
+      <td>(B x T x 229 x 1)</td>
+      <td>(B x T x 768 x 1)</td>
     </tr>
-    <!-- Row 2: Omit the first cell -->
     <tr>
-      <td>Sub-item 2</td>
-      <td>200</td>
+      <td>BiLSTM</td>
+      <td>(B x T x 768 x 1)</td>
+      <td>(B x T x 512 x 1)</td>
     </tr>
-    <!-- Row 3: Omit the first cell -->
     <tr>
-      <td>Sub-item 3</td>
-      <td>300</td>
+      <td>FC + Sigmoid</td>
+      <td>(B x T x 512 x 1)</td>
+      <td>(B x T x 88 x 1)</td>
+    </tr>
+    <tr>
+      <th rowspan="3">Offsets</th>
+      <td>CNN</td>
+      <td>(B x T x 229 x 1)</td>
+      <td>(B x T x 768 x 1)</td>
+    </tr>
+    <tr>
+      <td>BiLSTM</td>
+      <td>(B x T x 768 x 1)</td>
+      <td>(B x T x 512 x 1)</td>
+    </tr>
+    <tr>
+      <td>FC + Sigmoid</td>
+      <td>(B x T x 512 x 1)</td>
+      <td>(B x T x 88 x 1)</td>
+    </tr>
+    <tr>
+      <th rowspan="2">Sustained</th>
+      <td>CNN</td>
+      <td>(B x T x 229 x 1)</td>
+      <td>(B x T x 768 x 1)</td>
+    </tr>
+    <tr>
+      <td>FC + Sigmoid</td>
+      <td>(B x T x 768 x 1)</td>
+      <td>(B x T x 88 x 1)</td>
+    </tr>
+    <tr>
+      <th rowspan="2">Velocity</th>
+      <td>CNN</td>
+      <td>(B x T x 229 x 1)</td>
+      <td>(B x T x 768 x 1)</td>
+    </tr>
+    <tr>
+      <td>FC</td>
+      <td>(B x T x 768 x 1)</td>
+      <td>(B x T x 88 x 1)</td>
     </tr>
   </tbody>
 </table>
-
-
-
-
-| Branch | Layer | Input Shape | Output Shape |
-|--------|-------|-------------|--------------|
-| Onsets | CNN | (B x T x 229 x 1) | (B x T x 768 x 1) |
-| | BiLSTM | (B x T x 768 X 1) | (B x T x 512 x 1) |
-| | FC + Sigmoid | (B x T x 512 x 1) | (B x T x 88 x 1) |
 
 ### 3. Onset and offset conditioned frame prediction
 
