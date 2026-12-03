@@ -4,6 +4,8 @@
 
 Automatic Music Transcription (AMT) is the task of extracting symbolic representations of music from raw audio. Various approaches have been developed for polyphonic music, where multiple notes can be played simultaneously. These approaches can be generally organized into four categories: frame-level, note-level, stream-level, and notation-level transcription.
 
+Piano transcription is considered a challenging task due to its polyphonic nature. Accurate note identification is further complicated by the way note energy decays after an onset, so a transcription model needs to adapt to a note with varying amplitude and harmonics. Developments in deep learning have led to the use of CNNs and RNNs for their ability to capture patterns. CNNs and RNNs are used in tandem to improve the network's performance. 
+
 This project examines Google Magenta's **Onsets and Frames** model, trained on the MAESTRO piano dataset, to transcribe raw piano audio into MIDI (Musical Instrument Digital Interface). The model combines frame-level pitch estimation with onset detection, identifying both which notes are active within each time frame and when individual notes begin. 
 
 MIDI is a standardized communication protocol that allows electronic musical instruments, computers, and other audio devices to exchange musical performance data. Rather than storing actual audio, MIDI represents a performance through instructions describing which notes are played, when they begin and end, and their relative intensity (velocity).
@@ -32,6 +34,10 @@ Rather than relying on a single network to independently identify all these char
 
 The model is pretrained on the MAESTRO (MIDI and Audio Edited for Synchronous Tracks and Organization) piano dataset. It contains over a week of paired audio and MIDI recordings from nine years of International Piano-e-Competition events. The MIDI data includes key strike velocities and sustain pedal positions. 
 
+The model weights and checkpoints are downloaded from GCS (Google Cloud Storage), where Magenta hosts the weights for open-source use. The application downloads these checkpoints so that Magenta's transcription code can access them locally.
+
+More recently, with the rising success of transformers, researchers have started to treat AMT as a sequence-to-sequence problem.
+
 ## Application
 
 <p align="center">
@@ -44,9 +50,9 @@ The user uploads a raw `.wav` file of a piano recording through the Gradio UI. T
 
 ### 2. Audio preprocessing
 
-Inside the transcription function, the raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the perceptually motivated mel scale and their spectral energy is scaled logarithmically.
+Within the transcription function, the raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the perceptually motivated mel scale and their spectral energy is logarithmically scaled.
 
-The log-mel spectrogram is represented numerically in tensor form. It has the dimensions (B, T, 229, 1) where T is the number of time frames with each time frame separated by 32 ms, and 229 represents the number of Mel-frequency bins.
+The log-mel spectrogram is represented numerically as a tensor. It has dimensions (B, T, 229, 1), where T is the number of time frames (separated by 32 ms), and 229 is the number of Mel-frequency bins.
 
 This representation makes acoustic characteristics, such as note attacks, harmonics, and gradual decay, easier for convolutional neural networks to identify.
 
@@ -139,14 +145,15 @@ Onset predictions determine when a note can begin, frame predictions determine h
 
 ### Research
 
-* Benetos, E., Dixon, S., Duan, Z., & Ewert, S. (2019). Automatic Music Transcription: An Overview. IEEE Signal Processing Magazine, 36(1), 20-30. https://doi.org/10.1109/MSP.2018.2869928
+* Benetos, E., Dixon, S., Duan, Z., & Ewert, S. (2019). *Automatic Music Transcription: An Overview*. IEEE Signal Processing Magazine, 36(1), 20-30. https://doi.org/10.1109/MSP.2018.2869928
+* Wei, W., & Yoshii, K. (2025). *Efficient transformer-based piano transcription with sparse attention mechanisms*. arXiv. https://doi.org/10.48550/arXiv.2509.09318
 
 ### Onsets and Frames and Supplementary Materials
 
 The Onsets and Frames architecture, including the refinements introduced in the MAESTRO paper, the pretrained MAESTRO checkpoint, and the inference implementation, were developed and made publicly available by Google Magenta. 
 
-* Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., & Eck, D. (2017). Onsets and Frames: Dual-Objective Piano Transcription. ArXiv. https://arxiv.org/abs/1710.11153
-* Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C. Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2018). Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset. ArXiv. https://arxiv.org/abs/1810.12247
+* Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., & Eck, D. (2017). *Onsets and Frames: Dual-Objective Piano Transcription*. arXiv. https://arxiv.org/abs/1710.11153
+* Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C. Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2018). *Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset*. arXiv. https://arxiv.org/abs/1810.12247
 * The Magenta Authors. (n.d.). *model.py* [Source code]. Github. https://github.com/magenta/magenta/blob/main/magenta/models/onsets_franes_transcription/model.py
 
 ### AI
