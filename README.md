@@ -38,7 +38,7 @@ The model is pretrained on the MAESTRO (MIDI and Audio Edited for Synchronous Tr
 
 The model weights and checkpoints are downloaded from GCS (Google Cloud Storage), where Magenta hosts the weights for open-source use. The application downloads these checkpoints so that Magenta's transcription code can access them locally.
 
-More recently, with the rising success of transformers, researchers have started to treat AMT as a sequence-to-sequence problem.
+More recently, with the rising success of transformers, researchers have started to treat AMT as a sequence-to-sequence problem. Although the transformer-based method has also found success, the authors note that it struggles with compute power requirements. The computational and memory complexity of its self-attention mechanism is quadratic in the input sequence length.
 
 ## Application
 
@@ -157,9 +157,10 @@ The Onsets and Frames architecture, including the refinements introduced in the 
 * Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., & Eck, D. (2017). *Onsets and Frames: Dual-Objective Piano Transcription*. arXiv. https://arxiv.org/abs/1710.11153
 * Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C. Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2018). *Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset*. arXiv. https://arxiv.org/abs/1810.12247
 * The Magenta Authors. (n.d.). *model.py* [Source code]. Github. https://github.com/magenta/magenta/blob/main/magenta/models/onsets_franes_transcription/model.py
+* The Magenta Authors. (2020). *Onsets and Frames.ipynb* [Source Code]. Google Colab. https://colab.research.google.com/github/MJVNOR/DatasetMidiCorridosTumbadosAcustico/blob/main/Onsets_and_Frames.ipynb
 
 ### AI
 
 As the original Onsets and Frames model was published in 2018 and subsequently refined in 2019, its implementation relies on several legacy dependencies that present compatibility issues with modern software environments.
 
-AI assistance was used to resolve compatibility issues between Magenta's legacy dependencies and the current Google Colab environment, as well as to assist with integrating the pretrained model into the application.
+AI assistance was used to resolve compatibility issues between Magenta's legacy dependencies and the current Google Colab environment, as well as to integrate the pretrained model into the application.
