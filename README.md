@@ -2,43 +2,26 @@
 
 ## Context
 
-Automatic Music Transcription (AMT) is the task of extracting symbolic representations of music from raw audio. Various approaches have been developed for polyphonic music, where multiple notes can be played simultaneously. These approaches can be generally organized into four categories: frame-level, note-level, stream-level, and notation-level transcription.
+Automatic Music Transcription (AMT) is the task of extracting symbolic representations of music from raw audio. Piano transcription is particularly  challenging due to its polyphonic nature and the way a note's acoustic characteristics change as it gradually decays.
 
-Piano transcription is considered a challenging task due to its polyphonic nature. Accurate note identification is further complicated by the way note energy decays after an onset, so a transcription model needs to adapt to a note with varying amplitude and harmonics. Developments in deep learning have led to the use of CNNs and RNNs for their ability to capture patterns. CNNs and RNNs are used in tandem to improve the network's performance. 
+This project examines Google Magenta's **Onsets and Frames** model, pretrained on the MAESTRO dataset, to transcribe raw piano audio into MIDI.
 
-This project examines Google Magenta's **Onsets and Frames** model, trained on the MAESTRO piano dataset, to transcribe raw piano audio into MIDI (Musical Instrument Digital Interface). The model combines frame-level pitch estimation with onset detection, identifying both which notes are active within each time frame and when individual notes begin. 
+Rather than storing audio itself, MIDI represents a musical performance through instructions describing note pitches, start times, end times, and velocities.
 
-MIDI is a standardized communication protocol that allows electronic musical instruments, computers, and other audio devices to exchange musical performance data. Rather than storing actual audio, MIDI represents a performance through instructions describing which notes are played, when they begin and end, and their relative intensity (velocity).
-
-Onsets and Frames employs a recurrent convolutional neural network (RCNN) architecture, combining convolutional neural networks (CNNs) to extract local time-frequency features from audio spectrograms with recurrent neural networks (RNNs) to capture temporal dependencies across consecutive frames. This allows the model to consider both the acoustic characteristics of individual notes and their evolution over time, producing a more accurate representation of the original piano performance.
-
-The purpose of this project is to determine whether Magenta's RCNN approach is more efficient than the more recent transformer-based approach to piano transcription.
+The objective is to examine the effectiveness of Magenta's recurrent convolutional neural network (RCNN) architecture and its computational advantages and limitations relative to transformer-based approaches, whose conventional self-attention mechanism scales quadratically with sequence length.
 
 ## Model Architecture
 
-When a piano key is struck, the resulting sound has a distinctive strike, followed by a period of resonance and gradual decay. The characteristics of this sound depend on how quickly the key was struck, how long it was held, and whether the sustain pedal was engaged. In polyphonic music, these acoustic characteristics overlap as multiple notes are played simultaneously, making transcription more challenging.
+When a piano key is struck, the resulting sound has a distinctive attack, followed by a resonance and gradual decay. Rather than relying on a single network to identify all these characteristics, Onsets and Frames decomposes the problem into four specialized subnetworks: 
 
-This presents the model with several problems to solve:
-
-| Prediction | What the model attempts to identify |
+| Prediction | Objective |
 |------------|-------------------------|
-| `Onset` | When a particular note begins |
-| `Offset` | When a particular note ends |
-| `Activation` | Whether a particular note is active within a given time frame |
-| `Velocity` | The intensity at which a particular note was struck |
+| `Onset` | When a note begins |
+| `Offset` | When a note ends |
+| `Activation` | Whether a note is currently active |
+| `Velocity` | The intensity of a note's initial strike |
 
-Rather than relying on a single network to independently identify all these characteristics, Onsets and Frames decomposes the problem into four specialized subnetworks, each responsible for extracting different musical information from the audio. These subnetworks operate within a larger recurrent convolutional neural network (RCNN) architecture:
-
-* `Onset`: The Onset network consists of 3 layers: **CNN** &rarr; **BiLSTM** &rarr; **FC + Sigmoid**. A **CNN** extracts local acoustic patterns from the spectrogram associated with the beginning of a piano note. These features are passed into a **bidirectional long short-term memory (BiLSTM)** layer, which incorporates information from both preceding and succeeding frames to establish temporal context. A **fully connected** layer followed by a **sigmoid** activation function produces 88 probabilities per time frame, representing the likelihood that each of the 88 piano notes begins within that frame.
-* `Offset`: The Offset network follows the same architectural pipeline as the onset network. However, it specializes in identifying acoustic patterns associated with the end of a note. Its output consists of 88 probabilities per time frame, representing the likelihood that each note has reached its offset. 
-* `Activation`: The Activation network (not to be mistaken for activation functions) consists of 2 layers: **CNN** &rarr; **FC + Sigmoid**. A **CNN** extracts acoustic features associated with individual notes, followed by a **fully connected** layer with **sigmoid** activation. Unlike the onset and offset networks, this subnetwork focuses on whether a note is currently sounding rather than when it begins or ends. Its output provides preliminary note activation probabilities.
-* `Velocity`: The Velocity network also consists of 2 layers: **CNN** &rarr; **FC**. A **CNN** extracts acoustic features associated with the intensity of a note's initial strike. A **fully** connected layer then produces estimated velocity values for each of the 88 pitches. Unlike the other subnetworks, velocity estimation is a regression problem rather than a classification problem.
-
-The model is pretrained on the MAESTRO (MIDI and Audio Edited for Synchronous Tracks and Organization) piano dataset. It contains over a week of paired audio and MIDI recordings from nine years of International Piano-e-Competition events. The MIDI data includes key strike velocities and sustain pedal positions. 
-
-The model weights and checkpoints are downloaded from GCS (Google Cloud Storage), where Magenta hosts the weights for open-source use. The application downloads these checkpoints so that Magenta's transcription code can access them locally.
-
-More recently, with the rising success of transformers, researchers have started to treat AMT as a sequence-to-sequence problem. Although the transformer-based method has also found success, the authors note that it struggles with compute power requirements. The computational and memory complexity of its self-attention mechanism is quadratic in the input sequence length.
+The model is pretrained on MAESTRO, a dataset containing over a week of aligned piano audio and MIDI recordings.
 
 ## Application
 
@@ -46,21 +29,15 @@ More recently, with the rising success of transformers, researchers have started
   <img width="500" height="400" alt="onsets_frames_architecture" src="https://github.com/user-attachments/assets/b566a282-2861-4ef1-8bb5-febc73f0e8d6" />
 </p>
 
-### 1. Gradio input
+### 1. Audio Preprocessing
 
-The user uploads a raw `.wav` file of a piano recording through the Gradio UI. This file is then sent over to Magenta's transcribe function in the Onsets and Frames repository.
+* The user uploads a `.wav` recording through Gradio
+* The waveform is converted into a log-mel spectrogram with dimensions `(B x T x 229 x 1)`.
+* Consecutive time frames are spaced 32 ms apart.
 
-### 2. Audio preprocessing
+### 2. Specialized Subnetworks
 
-Within the transcription function, the raw piano audio waveform is converted into a log-mel spectrogram, a two-dimensional time-frequency representation in which frequencies are mapped onto the perceptually motivated mel scale and their spectral energy is logarithmically scaled.
-
-The log-mel spectrogram is represented numerically as a tensor. It has dimensions (B, T, 229, 1), where T is the number of time frames (separated by 32 ms), and 229 is the number of Mel-frequency bins.
-
-This representation makes acoustic characteristics, such as note attacks, harmonics, and gradual decay, easier for convolutional neural networks to identify.
-
-### 2. Specialized subnetworks
-
-The same log-mel spectrogram is fed into the four subnetworks noted above. The CNN in each layer converts the spectrogram from (B, T, 229, 1) &rarr; (B, T, 768, 1). The weights for each CNN are different, but they share the same format by expanding the spectrogram to learn broader features in the waveform. Note: The following tensor dimensions exclude the batch and extra-column dimension for visual simplicity.
+Each subnetwork receives the same spectrogram but learns different acoustic features through independently trained weights.
 
 <table>
   <thead>
@@ -129,19 +106,51 @@ The same log-mel spectrogram is fed into the four subnetworks noted above. The C
   </tbody>
 </table>
 
-### 3. Onset and offset conditioned frame prediction
+* CNNs extract local time-frequency features.
+* BiLSTMs incorporate temporal context from preceding and succeeding frames.
+* Sigmoid produces independent probabilities for each pitch.
+* Velocity estimation is a regression problem.
 
-The outputs of the onset, offset, and activation subnetworks are concatenated and passed through an additional BiLSTM layer, followed by a fully connected layer with sigmoid activation.
+### 3. Conditioned Frame Prediction
 
-This produces the final frame probabilities, representing the likelihood that each of the 88 piano notes is active within each time frame.
+Onset, offset, and preliminary activation probabilities are concatenated:
 
-By incorporating onset and offset information, the model can make more informed decisions about whether a note has just begun, is still sounding, or has ended, rather than relying exclusively on acoustic activation patterns.
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Input Shape</th>
+      <th>Output Shape</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Concatenation</td>
+      <td>3 x (T x 88)</td>
+      <td>(T x 264)</td>
+    </tr>
+    <tr>
+      <td>BiLSTM</td>
+      <td>(T x 264)</td>
+      <td>(T x 512)</td>
+    </tr>
+    <tr>
+      <td>FC + Sigmoid</td>
+      <td>(T x 512)</td>
+      <td>(T x 88)</td>
+    </tr>
+  </tbody>
+</table>
+
+This allows the network to make more informed predictions about note activity by incorporating information about when notes begin and end.
 
 ### 4. MIDI decoding
 
-The onset and final frame probabilities, along with the estimated velocity values, are processed by a decoding algorithm that converts frame-level predictions into discrete musical note events.
-
-Onset predictions determine when a note can begin, frame predictions determine how long it remains active, and velocity predictions determine its intensity. These events are subsequently encoded into a MIDI file representing the original piano performance.
+The decoder converts frame-level predictions into discrete musical events:
+* Onsets: Determine when notes begin or are struck again.
+* Frames: Determine how long notes remain active.
+* Velocities: Determine the intensity.
+Frame indices are converted into timestamps, and the resulting note events are encoded into a MIDI file.
 
 ## Citations and Acknowledgements
 
