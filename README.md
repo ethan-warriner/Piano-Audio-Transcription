@@ -58,7 +58,7 @@ This representation makes acoustic characteristics, such as note attacks, harmon
 
 ### 2. Specialized subnetworks
 
-The same log-mel spectrogram is fed into the four subnetworks noted above. The CNN in each layer converts the spectrogram from (B, T, 229, 1) &rarr; (B, T, 768, 1). The weights for each CNN are different, but they share the same format by expanding the spectrogram to learn broader features in the waveform.
+The same log-mel spectrogram is fed into the four subnetworks noted above. The CNN in each layer converts the spectrogram from (B, T, 229, 1) &rarr; (B, T, 768, 1). The weights for each CNN are different, but they share the same format by expanding the spectrogram to learn broader features in the waveform. Note: The following tensor dimensions exclude the batch and extra-column dimension for visual simplicity.
 
 <table>
   <thead>
@@ -73,56 +73,56 @@ The same log-mel spectrogram is fed into the four subnetworks noted above. The C
     <tr>
       <th rowspan="3">Onsets</th>
       <td>CNN</td>
-      <td>(B x T x 229 x 1)</td>
-      <td>(B x T x 768 x 1)</td>
+      <td>(T x 229)</td>
+      <td>(T x 768)</td>
     </tr>
     <tr>
       <td>BiLSTM</td>
-      <td>(B x T x 768 x 1)</td>
-      <td>(B x T x 512 x 1)</td>
+      <td>(T x 768)</td>
+      <td>(T x 512)</td>
     </tr>
     <tr>
       <td>FC + Sigmoid</td>
-      <td>(B x T x 512 x 1)</td>
-      <td>(B x T x 88 x 1)</td>
+      <td>(T x 512)</td>
+      <td>(T x 88)</td>
     </tr>
     <tr>
       <th rowspan="3">Offsets</th>
       <td>CNN</td>
-      <td>(B x T x 229 x 1)</td>
-      <td>(B x T x 768 x 1)</td>
+      <td>(T x 229)</td>
+      <td>(T x 768)</td>
     </tr>
     <tr>
       <td>BiLSTM</td>
-      <td>(B x T x 768 x 1)</td>
-      <td>(B x T x 512 x 1)</td>
+      <td>(T x 768)</td>
+      <td>(T x 512)</td>
     </tr>
     <tr>
       <td>FC + Sigmoid</td>
-      <td>(B x T x 512 x 1)</td>
-      <td>(B x T x 88 x 1)</td>
+      <td>(T x 512)</td>
+      <td>(T x 88)</td>
     </tr>
     <tr>
       <th rowspan="2">Sustained</th>
       <td>CNN</td>
-      <td>(B x T x 229 x 1)</td>
-      <td>(B x T x 768 x 1)</td>
+      <td>(T x 229)</td>
+      <td>(T x 768)</td>
     </tr>
     <tr>
       <td>FC + Sigmoid</td>
-      <td>(B x T x 768 x 1)</td>
-      <td>(B x T x 88 x 1)</td>
+      <td>(T x 768)</td>
+      <td>(T x 88)</td>
     </tr>
     <tr>
       <th rowspan="2">Velocity</th>
       <td>CNN</td>
-      <td>(B x T x 229 x 1)</td>
-      <td>(B x T x 768 x 1)</td>
+      <td>(T x 229)</td>
+      <td>(T x 768)</td>
     </tr>
     <tr>
       <td>FC</td>
-      <td>(B x T x 768 x 1)</td>
-      <td>(B x T x 88 x 1)</td>
+      <td>(T x 768)</td>
+      <td>(T x 88)</td>
     </tr>
   </tbody>
 </table>
