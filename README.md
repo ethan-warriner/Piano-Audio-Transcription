@@ -41,7 +41,7 @@ More recently, with the rising success of transformers, researchers have started
 ## Application
 
 <p align="center">
-  <img width="400" height="200" alt="onsets_frames_architecture" src="https://github.com/user-attachments/assets/b566a282-2861-4ef1-8bb5-febc73f0e8d6" />
+  <img width="500" height="400" alt="onsets_frames_architecture" src="https://github.com/user-attachments/assets/b566a282-2861-4ef1-8bb5-febc73f0e8d6" />
 </p>
 
 ### 1. Gradio input
