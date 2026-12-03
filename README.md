@@ -12,6 +12,8 @@ MIDI is a standardized communication protocol that allows electronic musical ins
 
 Onsets and Frames employs a recurrent convolutional neural network (RCNN) architecture, combining convolutional neural networks (CNNs) to extract local time-frequency features from audio spectrograms with recurrent neural networks (RNNs) to capture temporal dependencies across consecutive frames. This allows the model to consider both the acoustic characteristics of individual notes and their evolution over time, producing a more accurate representation of the original piano performance.
 
+The purpose of this project is to determine whether Magenta's RCNN approach is more efficient than the more recent transformer-based approach to piano transcription.
+
 ## Model Architecture
 
 When a piano key is struck, the resulting sound has a distinctive strike, followed by a period of resonance and gradual decay. The characteristics of this sound depend on how quickly the key was struck, how long it was held, and whether the sustain pedal was engaged. In polyphonic music, these acoustic characteristics overlap as multiple notes are played simultaneously, making transcription more challenging.
