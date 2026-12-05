@@ -152,6 +152,14 @@ The decoder converts frame-level predictions into discrete musical events:
 * Velocities: Determine the intensity.
 Frame indices are converted into timestamps, and the resulting note events are encoded into a MIDI file.
 
+## Comparison with Transformer-Based Approaches
+
+Onsets and Frames uses BiLSTMs, whose computational complexity scales linearly with sequence length, whereas conventional self-attention scales quadratically. However, recurrent layers limit parallelization and may struggle to capture long-range dependencies.
+
+In 2025, researchers at Kyoto University addressed these limitations through sparse attention and hierarchical pooling, achieving more than twice the inference speed of their conventional transformer baseline while incurring minimal loss in transcription accuracy.
+
+While transformers offer a promising alternative, their computational advantages and transcription accuracy depend largely on how their attention mechanisms are designed.
+
 ## Citations and Acknowledgements
 
 See [Acknowledgements](ACKNOWLEDGEMENTS.md)
