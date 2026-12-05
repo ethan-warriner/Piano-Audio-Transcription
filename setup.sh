@@ -6,7 +6,7 @@ apt-get update -qq
 
 apt-get install -y -qq \
   fluidsynth fluid-soundfont-gm ffmpeg sox \
-  build-essentia libasound2-dev libjack-dev \
+  build-essential libasound2-dev libjack-dev \
   portaudio19-dev curl bzip2
 
 # Download Micromamba
