@@ -13,6 +13,7 @@ MAGENTA_TRANSCRIBE = "/content/magenta-env/bin/onsets_frames_transcription_trans
 MAESTRO_CHECKPOINT_DIR = "/content/onsets-frames/maestro/train"
 SOUNDFONT = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 MAX_AUDIO_SECONDS = 120
+SYNTH_GAIN = 0.6
 
 DEMO_FOLDER_URL = "https://drive.google.com/drive/folders/1r7bnIeZxBMdCTXTE2dF0K-pmCSdrmui3?usp=drive_link"
 DEMO_DIR = Path("/content/amt_demo_samples")
@@ -109,6 +110,7 @@ def transcribe(source, uploaded_audio, demo_name):
   # Synthesize predicted MIDI into audible piano audio
   subprocess.run([
       "fluidsynth", "-ni", "-q",
+      "-g", str(SYNTH_GAIN),
       "-F", predicted_path,
       "-r", "44100",
       SOUNDFONT, midi_path
@@ -140,7 +142,7 @@ with gr.Blocks(title="Automatic Music Transcription") as app:
           label="Choose a provided demo recording",
           visible=False
       )
-      gr.Markdown("Maximum recording length: {MAX_AUDIO_SECONDS} seconds.")
+      gr.Markdown(f"Maximum recording length: {MAX_AUDIO_SECONDS} seconds.")
       button = gr.Button("Transcribe", variant="primary")
 
     # Right side: transcription results
