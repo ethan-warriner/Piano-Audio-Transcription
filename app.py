@@ -1,9 +1,9 @@
 import os
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
 
-import gdown
 import gradio as gr
 
 
@@ -22,14 +22,28 @@ DEMO_DIR = Path("/content/amt_demo_samples")
 
 DEMO_DIR.mkdir(parents=True, exist_ok=True)
 
-try:
-    gdown.download_folder(
-        url=DEMO_FOLDER_URL,
-        output=str(DEMO_DIR) + "/",
-        use_cookies=False
-    )
-except Exception as error:
-    print("Could not download demo recordings:", error)
+DOWNLOAD_COMPLETE = DEMO_DIR / ".download_complete"
+
+if not DOWNLOAD_COMPLETE.exists():
+    print("Downloading demo recordings...", flush=True)
+
+    try:
+        subprocess.run([
+            sys.executable, "-m", "gdown",
+            "--folder", DEMO_FOLDER_URL,
+            "-O", str(DEMO_DIR) + "/",
+            "--no-cookies"
+        ], check=True, timeout=180)
+
+        DOWNLOAD_COMPLETE.touch()
+
+        print("Demo recordings downloaded.", flush=True)
+        
+    except (subprocess.Subprocesserror, OSError) as error:
+        print("Could not download demo recordings:", error, flush=True)
+else:
+    print("Using previously downloaded demo recordings.", flush=True)
+    
 
 demo_samples = {
     str(p.relative_to(DEMO_DIR)): str(p)
@@ -37,6 +51,8 @@ demo_samples = {
     if p.is_file()
     and p.suffix.lower() in {".wav", ".mp3", ".flac"}
 }
+
+print(f"Found {len(demo_samples)} demo recordings.", flush=True)
 
 
 # Transcribe selected audio
@@ -155,10 +171,13 @@ with gr.Blocks(title="Automatic Music Transcription") as app:
 
 # Launch in a separate browser tab
 if __name__ == "__main__":
-   app.queue(max_size=8).launch(
-      share=True,
-      inline=False,
-      show_error=True,
-      max_file_size="50mb",
-      allowed_paths=[str(DEMO_DIR)]
-   )
+    print("Launching Gradio interface...", flush=True)
+    app.queue(max_size=8).launch(
+        share=True,
+        inline=False,
+        debug=True,
+        quiet=False,
+        show_error=True,
+        max_file_size="50mb",
+        allowed_paths=[str(DEMO_DIR)]
+    )
